@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Once State - مناوبات المحجر والإنجازات الأسبوعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', '"Tajawal"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Tajawal"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: "IBM Plex Sans Arabic", "Tajawal", system-ui, -apple-system, sans-serif;
+      background-color: #051022;
+      background-image:
+        radial-gradient(circle at 86% 10%, rgba(14, 165, 233, 0.18), transparent 44%),
+        radial-gradient(circle at 14% 90%, rgba(37, 99, 235, 0.16), transparent 46%);
+      color: #f1f5f9;
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(11, 27, 54, 0.94) 0%, rgba(6, 17, 36, 0.97) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 16px 36px -16px rgba(2, 6, 23, 0.85);
+    }
+
+    .sub-panel {
+      background: rgba(13, 33, 68, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .proof-box {
+      min-height: 245px;
+      background: linear-gradient(180deg, rgba(14, 36, 74, 0.56) 0%, rgba(6, 16, 34, 0.88) 100%);
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .proof-box:hover,
+    .proof-box.drag-over {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.14);
+    }
+
+    .status-square-btn {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.07s ease, background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .status-square-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes toastIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -44%) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes toastOut {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -55%) scale(0.96);
+      }
+    }
+
+    .toast-enter {
+      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .toast-leave {
+      animation: toastOut 0.22s ease-in forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-sky-500/20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-sky-600 to-blue-800 flex items-center justify-center font-extrabold text-white text-sm shadow-lg shadow-sky-950">
+            OS
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold text-white">Once State</h1>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                مناوبات المحجر
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">إدارة 5 مناوبات يومية والإنجازات الأسبوعية</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- مؤشر حالة الربط السحابي والاحتياطي المحلي -->
+          <div id="syncStatusPill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-sky-500/25 text-xs font-semibold text-slate-200">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span id="syncStatusLabel">مزامنة سحابية نشطة</span>
+          </div>
+
+          <!-- زر إعدادات الربط (محمي برمز المسؤول) -->
+          <button
+            type="button"
+            id="openSettingsBtn"
+            class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/80 transition cursor-pointer"
+          >
+            إعدادات الربط
+          </button>
+
+          <!-- زر دخول المسؤول أو العودة -->
+          <button
+            type="button"
+            id="adminToggleBtn"
+            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-bold shadow-sm shadow-sky-950 transition cursor-pointer"
+          >
+            دخول المسؤول
+          </button>
+
+          <!-- زر تسجيل الخروج -->
+          <button
+            type="button"
+            id="logoutBtn"
+            class="hidden px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/80 transition cursor-pointer"
+          >
+            تسجيل الخروج
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- شاشة تسجيل الدخول وإنشاء حساب جديد -->
+      <section id="authView" class="max-w-lg mx-auto">
+        <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+          <div class="space-y-1.5">
+            <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">
+              بوابة اللاعبين
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Once State — حساب اللاعب</h2>
+            <p class="text-xs sm:text-sm text-slate-300">
+              سجّل دخولك بحسابك المسجّل سابقاً للوصول الفوري، أو أنشئ حساباً جديداً ليتم حفظه ومزامنته للمرات القادمة.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/90 border border-sky-500/20">
+            <button
+              type="button"
+              id="loginTabBtn"
+              class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white transition cursor-pointer"
+            >
+              تسجيل الدخول
+            </button>
+            <button
+              type="button"
+              id="registerTabBtn"
+              class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer"
+            >
+              إنشاء حساب جديد
+            </button>
+          </div>
+
+          <!-- نموذج تسجيل الدخول لحساب موجود فقط -->
+          <form id="loginForm" class="space-y-4" novalidate>
+            <div>
+              <label for="loginNameInput" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                اسم المستخدم
+              </label>
+              <input
+                type="text"
+                id="loginNameInput"
+                autocomplete="username"
+                placeholder="اكتب اسم حسابك المسجّل"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
+              />
+            </div>
+
+            <div>
+              <label for="loginPinInput" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                رمز PIN (4 أرقام)
+              </label>
+              <input
+                type="password"
+                id="loginPinInput"
+                inputmode="numeric"
+                maxlength="4"
+                autocomplete="current-password"
+                placeholder="••••"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500 tracking-[0.25em]"
+              />
+            </div>
+
+            <div id="loginMsg" class="hidden text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 border space-y-2">
+              <p id="loginMsgText"></p>
+              <button
+                type="button"
+                id="switchToRegisterFromLoginBtn"
+                class="hidden px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer"
+              >
+                الانتقال إلى إنشاء حساب جديد
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              دخول إلى الحساب
+            </button>
+          </form>
+
+          <!-- نموذج إنشاء حساب جديد -->
+          <form id="registerForm" class="hidden space-y-4" novalidate>
+            <div>
+              <label for="regNameInput" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                اسم اللاعب
+              </label>
+              <input
+                type="text"
+                id="regNameInput"
+                placeholder="اختر اسمك في Once State"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
+              />
+            </div>
+
+            <div>
+              <label for="regPinInput" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                رمز PIN الجديد (4 أرقام)
+              </label>
+              <input
+                type="password"
+                id="regPinInput"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="••••"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500 tracking-[0.25em]"
+              />
+            </div>
+
+            <div>
+              <label for="regPinConfirmInput" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                تأكيد رمز PIN
+              </label>
+              <input
+                type="password"
+                id="regPinConfirmInput"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="••••"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500 tracking-[0.25em]"
+              />
+            </div>
+
+            <p id="registerMsg" class="hidden text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 border"></p>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              إنشاء حساب والبدء الآن
+            </button>
+          </form>
+
+          <div class="pt-4 border-t border-sky-500/15 flex items-center justify-between text-xs text-slate-400">
+            <span>حسابك يُحفظ للمرات القادمة تلقائياً</span>
+            <button
+              type="button"
+              id="authAdminBtn"
+              class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-4 cursor-pointer"
+            >
+              دخول المسؤول
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- واجهة اللاعب: 5 صفوف مستقلة للمناوبات مع مربعي منجز وغير منجز بجانب كل مناوبة -->
+      <section id="playerView" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                  لوحة اللاعب
+                </span>
+                <span id="todayDateLabel" class="text-xs text-slate-400"></span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                أهلاً بك، <span id="playerNameDisplay" class="text-sky-300"></span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300">
+                حدّد حالة كل مناوبة من المناوبات الخمس عبر مربعي «منجز» و«غير منجز»، ثم ارفع صورة الإثبات وأرسل طلبك.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 sm:min-w-[340px]">
+              <div class="sub-panel rounded-xl p-3 text-center">
+                <div id="shiftsCountMetric" class="text-lg sm:text-xl font-extrabold text-emerald-400">0/5</div>
+                <div class="text-xs text-slate-400 mt-0.5">مناوبات منجزة</div>
+              </div>
+              <div class="sub-panel rounded-xl p-3 text-center">
+                <div id="weeklyCountMetric" class="text-lg sm:text-xl font-extrabold text-sky-200">0</div>
+                <div class="text-xs text-slate-400 mt-0.5">إنجاز أسبوعي</div>
+              </div>
+              <div class="sub-panel rounded-xl p-3 text-center">
+                <div id="latestStatusMetric" class="text-xs sm:text-sm font-bold text-slate-200 py-1">لا يوجد طلب</div>
+                <div class="text-xs text-slate-400">آخر حالة</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1.5">
+              <span>نسبة إنجاز مناوبات المحجر اليومية</span>
+              <span id="shiftsPercentLabel" class="text-sky-300 font-bold">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden border border-sky-500/20">
+              <div
+                id="shiftsProgressFill"
+                class="h-full bg-gradient-to-l from-sky-400 to-blue-600 transition-all duration-200"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- القائمة المرتبة لـ 5 مناوبات منفصلة، في كل صف بجانبها مربع منجز ومربع غير منجز -->
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white">مناوبات المحجر الخمس</h3>
+                <p class="text-xs text-slate-400">كل مناوبة مستقلة وبجانبها مربع «منجز» (أخضر) ومربع «غير منجز» (أحمر ✕)</p>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                5 صفوف
+              </span>
+            </div>
+
+            <div id="shiftsContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- مربع الإثبات الكبير وسجل الطلبات -->
+          <div class="lg:col-span-6 space-y-6">
+            <form id="proofForm" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4" novalidate>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white">مربع الإثبات وإرسال الطلب</h3>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  اختر نوع الإثبات وارفع الصورة من منتصف المربع الكبير ثم أرسل طلبك للمسؤول.
+                </p>
+              </div>
+
+              <div>
+                <label for="proofCategorySelect" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                  نوع الإثبات
+                </label>
+                <select
+                  id="proofCategorySelect"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-white"
+                >
+                  <option value="daily_shifts">مناوبات المحجر اليومية (5 مناوبات)</option>
+                  <option value="weekly_achievement">الإنجاز الأسبوعي</option>
+                </select>
+              </div>
+
+              <!-- مربع الإثبات الكبير ومنطقة رفع الصورة في المنتصف -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs sm:text-sm font-semibold text-slate-200">مربع الإثبات</span>
+                  <button
+                    type="button"
+                    id="removeProofBtn"
+                    class="hidden text-xs font-semibold text-sky-300 hover:text-sky-200 underline cursor-pointer"
+                  >
+                    حذف الصورة
+                  </button>
+                </div>
+
+                <div
+                  id="proofDropArea"
+                  class="proof-box rounded-2xl p-5 flex flex-col items-center justify-center text-center"
+                >
+                  <input type="file" id="proofFileInput" accept="image/*" class="sr-only" />
+
+                  <div id="proofEmptyState" class="flex flex-col items-center justify-center gap-3 max-w-xs mx-auto">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                      </svg>
+                    </div>
+                    <div class="space-y-1">
+                      <p class="text-xs sm:text-sm font-bold text-white">رفع صورة الإثبات</p>
+                      <p class="text-xs text-slate-400">اسحب الصورة هنا أو اضغط لاختيار صورة من جهازك</p>
+                    </div>
+                    <button
+                      type="button"
+                      id="pickProofImageBtn"
+                      class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      اختيار صورة الإثبات
+                    </button>
+                  </div>
+
+                  <div id="proofPreviewBox" class="hidden w-full flex flex-col items-center gap-2.5">
+                    <img
+                      id="proofPreviewImage"
+                      src=""
+                      alt="معاينة صورة الإثبات"
+                      class="max-h-48 w-auto rounded-xl border border-sky-400/35 object-contain shadow-md"
+                    />
+                    <span id="proofFileNameLabel" class="text-xs text-sky-200 font-medium truncate max-w-full"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label for="proofNoteInput" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                  ملاحظات أو تفاصيل الإنجاز الأسبوعي (اختياري)
+                </label>
+                <textarea
+                  id="proofNoteInput"
+                  rows="2"
+                  placeholder="أضف ملاحظاتك حول المناوبات أو الإنجاز الأسبوعي..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-bold text-sm transition cursor-pointer"
+              >
+                إرسال الطلب
+              </button>
+            </form>
+
+            <!-- سجل طلبات اللاعب -->
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">طلباتي</h3>
+                <span id="myRequestsCountBadge" class="text-xs font-semibold text-sky-300">0 طلب</span>
+              </div>
+              <div id="myRequestsList" class="space-y-2.5 max-h-60 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- واجهة المسؤول الاحترافية -->
+      <section id="adminView" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                لوحة المسؤول
+              </span>
+              <span class="text-xs text-slate-400">Once State</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">مراجعة طلبات الإثبات والمناوبات</h2>
+            <p class="text-xs sm:text-sm text-slate-300">
+              راجع المناوبات المنجزة وغير المنجزة وصورة الإثبات لكل طلب قبل اتخاذ قرار القبول أو الرفض.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="backFromAdminBtn"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer self-start sm:self-auto"
+          >
+            العودة
+          </button>
+        </div>
+
+        <!-- شريط أدوات المسؤول: تحديث السحابة الفوري وتصفية الطلبات حسب الحالة -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية الطلبات حسب الحالة">
+            <button
+              type="button"
+              data-admin-filter="all"
+              class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-400/50 transition cursor-pointer"
+            >
+              الكل (<span id="filterCountAll">0</span>)
+            </button>
+            <button
+              type="button"
+              data-admin-filter="pending"
+              class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-sky-200 hover:bg-slate-800 border border-sky-500/25 transition cursor-pointer"
+            >
+              قيد المراجعة (<span id="filterCountPending">0</span>)
+            </button>
+            <button
+              type="button"
+              data-admin-filter="approved"
+              class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-emerald-300 hover:bg-slate-800 border border-emerald-500/25 transition cursor-pointer"
+            >
+              معتمد (<span id="filterCountApproved">0</span>)
+            </button>
+            <button
+              type="button"
+              data-admin-filter="rejected"
+              class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-rose-300 hover:bg-slate-800 border border-rose-500/25 transition cursor-pointer"
+            >
+              مرفوض (<span id="filterCountRejected">0</span>)
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="manualRefreshCloudBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 text-sky-200 border border-sky-400/40 text-xs font-extrabold transition cursor-pointer self-start md:self-auto"
+          >
+            <svg id="refreshCloudIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>تحديث الآن</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-4 border-r-4 border-r-sky-400">
+            <div class="text-xs text-slate-400">طلبات قيد المراجعة</div>
+            <div id="adminPendingStat" class="text-2xl font-extrabold text-sky-300 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-r-4 border-r-emerald-400">
+            <div class="text-xs text-slate-400">طلبات مقبولة</div>
+            <div id="adminApprovedStat" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-r-4 border-r-rose-400">
+            <div class="text-xs text-slate-400">طلبات مرفوضة</div>
+            <div id="adminRejectedStat" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-sky-500/15 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">الطلبات قيد المراجعة</h3>
+            <span class="text-xs text-sky-300 font-semibold">فحص المناوبات والصورة</span>
+          </div>
+          <div id="adminPendingList" class="space-y-4"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-sky-500/15 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">سجل القرارات السابقة</h3>
+            <span class="text-xs text-slate-400">الأرشيف</span>
+          </div>
+          <div id="adminHistoryList" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- نافذة إدخال رمز المسؤول (للوحة المسؤول أو إعدادات الربط، دون إظهار الرمز كنص مكشوف) -->
+  <div
+    id="pinModal"
+    class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pinModalTitle"
+  >
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="pinModalTitle" class="text-lg font-bold text-white">رمز المسؤول</h3>
+        <button
+          type="button"
+          id="closePinModalBtn"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold cursor-pointer"
+          aria-label="إغلاق"
+        >
+          ✕
+        </button>
+      </div>
+      <p id="pinModalDesc" class="text-xs sm:text-sm text-slate-300">
+        أدخل رمز المسؤول للمتابعة.
+      </p>
+
+      <form id="pinModalForm" class="space-y-4" novalidate>
+        <div>
+          <label for="pinModalInput" class="block text-xs font-semibold text-slate-200 mb-1.5">
+            رمز PIN للمسؤول
+          </label>
+          <input
+            type="password"
+            id="pinModalInput"
+            inputmode="numeric"
+            maxlength="8"
+            autocomplete="off"
+            placeholder="••••"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-sky-500/35 focus:border-sky-400 focus:outline-none text-white text-center text-base font-bold tracking-[0.35em]"
+          />
+          <p id="pinModalError" class="hidden text-xs font-semibold text-rose-400 mt-2 text-center">
+            الرمز غير صحيح.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="submit"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            تأكيد
+          </button>
+          <button
+            type="button"
+            id="cancelPinModalBtn"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات الربط السحابي (تُفتح بعد التحقق من رمز المسؤول) -->
+  <div
+    id="settingsModal"
+    class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsModalTitle"
+  >
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="settingsModalTitle" class="text-lg font-bold text-white">إعدادات Firebase Firestore</h3>
+        <button
+          type="button"
+          id="closeSettingsModalBtn"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold cursor-pointer"
+          aria-label="إغلاق"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="text-xs text-slate-300">
+        إعدادات مشروع <span class="text-sky-300 font-semibold">awab-adil</span> مضمّنة ونشطة مع مزامنة واحتياطي محلي تلقائي.
+      </p>
+
+      <form id="settingsForm" class="space-y-3" novalidate>
+        <div>
+          <label for="cfgApiKey" class="block text-xs font-semibold text-slate-300 mb-1">API Key</label>
+          <input type="text" id="cfgApiKey" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cfgProjectId" class="block text-xs font-semibold text-slate-300 mb-1">Project ID</label>
+            <input type="text" id="cfgProjectId" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+          </div>
+          <div>
+            <label for="cfgAuthDomain" class="block text-xs font-semibold text-slate-300 mb-1">Auth Domain</label>
+            <input type="text" id="cfgAuthDomain" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cfgStorageBucket" class="block text-xs font-semibold text-slate-300 mb-1">Storage Bucket</label>
+            <input type="text" id="cfgStorageBucket" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+          </div>
+          <div>
+            <label for="cfgSenderId" class="block text-xs font-semibold text-slate-300 mb-1">Messaging Sender ID</label>
+            <input type="text" id="cfgSenderId" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cfgAppId" class="block text-xs font-semibold text-slate-300 mb-1">App ID</label>
+            <input type="text" id="cfgAppId" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+          </div>
+          <div>
+            <label for="cfgMeasurementId" class="block text-xs font-semibold text-slate-300 mb-1">Measurement ID</label>
+            <input type="text" id="cfgMeasurementId" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/30 text-xs sm:text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            حفظ وإعادة المزامنة
+          </button>
+          <button
+            type="button"
+            id="resetDefaultCfgBtn"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
+          >
+            استعادة الإعدادات الافتراضية
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تكبير صورة الإثبات للمسؤول -->
+  <div
+    id="imageLightboxModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="عرض صورة الإثبات"
+  >
+    <div class="glass-card rounded-2xl max-w-3xl w-full p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-white">صورة الإثبات</span>
+        <button
+          type="button"
+          id="closeLightboxBtn"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+        >
+          إغلاق ✕
+        </button>
+      </div>
+      <div class="flex items-center justify-center bg-slate-950 rounded-xl p-2 border border-sky-500/20 max-h-[75vh] overflow-auto">
+        <img id="lightboxImage" src="" alt="صورة الإثبات مكبرة" class="max-h-[70vh] w-auto rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق في منتصف الشاشة يظهر لوقت قصير ثم يختفي تلقائياً -->
+  <div
+    id="centerToast"
+    class="hidden fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 max-w-md w-[90vw] pointer-events-none"
+    role="status"
+    aria-live="polite"
+  >
+    <div id="centerToastCard" class="rounded-2xl px-6 py-4 bg-gradient-to-br from-sky-600 to-blue-800 border border-sky-300/45 shadow-2xl text-center space-y-1">
+      <div id="centerToastTitle" class="text-base sm:text-lg font-extrabold text-white"></div>
+      <div id="centerToastSubtitle" class="text-xs sm:text-sm font-medium text-sky-100"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // بيانات مشروع Firebase المضمّنة لمشروع awab-adil
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBy5noud17-QZR3BDvncP7ucQ45MIHZy8A",
+      authDomain: "awab-adil.firebaseapp.com",
+      projectId: "awab-adil",
+      storageBucket: "awab-adil.firebasestorage.app",
+      messagingSenderId: "977093181315",
+      appId: "1:977093181315:web:eb7a8569a349075e8800b6",
+      measurementId: "G-QG75XZLKDK"
+    };
+
+    const ADMIN_PIN = "0088";
+
+    const KEYS = {
+      ACCOUNTS: "once_state_v9_accounts",
+      ACTIVE_USER: "once_state_v9_active_user",
+      ADMIN_SESSION: "once_state_v9_admin_session",
+      SHIFTS: "once_state_v9_shifts",
+      SUBMISSIONS: "once_state_v9_submissions",
+      WEEKLY: "once_state_v9_weekly_count",
+      FB_CONFIG: "once_state_v9_fb_config",
+      SEEN_DECISIONS: "once_state_v9_seen_decisions"
+    };
+
+    // المناوبات الخمس المرتبة بأسمائها الصريحة وأوقاتها
+    const QUARRY_ITEMS = [
+      {
+        id: "q-1",
+        ordinal: "المناوبة الأولى",
+        time: "02:00",
+        desc: "استخراج الخامات الأساسية وتأمين الموقع"
+      },
+      {
+        id: "q-2",
+        ordinal: "المناوبة الثانية",
+        time: "08:00",
+        desc: "نقل الموارد وتفقد خطوط الإمداد"
+      },
+      {
+        id: "q-3",
+        ordinal: "المناوبة الثالثة",
+        time: "12:00",
+        desc: "حماية نقاط العمل والتنسيق مع الفريق"
+      },
+      {
+        id: "q-4",
+        ordinal: "المناوبة الرابعة",
+        time: "17:00",
+        desc: "إتمام الحصص اليومية وتجهيز الدفعات"
+      },
+      {
+        id: "q-5",
+        ordinal: "المناوبة الخامسة",
+        time: "22:00",
+        desc: "إغلاق وردية المحجر وتأكيد الإنجاز"
+      }
+    ];
+
+    function createDefaultShifts() {
+      return QUARRY_ITEMS.map((item) => ({
+        id: item.id,
+        ordinal: item.ordinal,
+        time: item.time,
+        title: `${item.ordinal} (${item.time})`,
+        desc: item.desc,
+        status: "not_done"
+      }));
+    }
+
+    function safeParse(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function escapeText(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateTime(ts) {
+      try {
+        return new Date(ts || Date.now()).toLocaleString("ar-EG", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
+      } catch {
+        return "الآن";
+      }
+    }
+
+    const state = {
+      accounts: safeParse(localStorage.getItem(KEYS.ACCOUNTS), []),
+      activeUser: localStorage.getItem(KEYS.ACTIVE_USER) || "",
+      isAdmin: localStorage.getItem(KEYS.ADMIN_SESSION) === "1",
+      shifts: createDefaultShifts(),
+      submissions: safeParse(localStorage.getItem(KEYS.SUBMISSIONS), []),
+      weeklyCount: Number(localStorage.getItem(KEYS.WEEKLY) || "0") || 0,
+      firebaseConfig: {
+        ...DEFAULT_FIREBASE_CONFIG,
+        ...safeParse(localStorage.getItem(KEYS.FB_CONFIG), {})
+      },
+      seenDecisions: safeParse(localStorage.getItem(KEYS.SEEN_DECISIONS), {}),
+      proofImageData: "",
+      proofFileName: "",
+      pendingPinAction: null,
+      adminFilter: "all",
+      db: null,
+      firestoreApi: null,
+      unsubSubmissions: null,
+      unsubAccounts: null,
+      toastTimer: null
+    };
+
+    // تحميل المناوبات المحفوظة بأمان وضمان وجود المناوبات الخمس كاملة
+    (function loadSavedShifts() {
+      const saved = safeParse(localStorage.getItem(KEYS.SHIFTS), null);
+      if (!Array.isArray(saved)) return;
+      state.shifts = QUARRY_ITEMS.map((item) => {
+        const found = saved.find((s) => s && s.id === item.id);
+        return {
+          id: item.id,
+          ordinal: item.ordinal,
+          time: item.time,
+          title: `${item.ordinal} (${item.time})`,
+          desc: item.desc,
+          status: found && found.status === "done" ? "done" : "not_done"
+        };
+      });
+    })();
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(state.accounts));
+        localStorage.setItem(KEYS.ACTIVE_USER, state.activeUser || "");
+        localStorage.setItem(KEYS.ADMIN_SESSION, state.isAdmin ? "1" : "0");
+        localStorage.setItem(KEYS.SHIFTS, JSON.stringify(state.shifts));
+        localStorage.setItem(KEYS.SUBMISSIONS, JSON.stringify(state.submissions));
+        localStorage.setItem(KEYS.WEEKLY, String(state.weeklyCount));
+        localStorage.setItem(KEYS.FB_CONFIG, JSON.stringify(state.firebaseConfig));
+        localStorage.setItem(KEYS.SEEN_DECISIONS, JSON.stringify(state.seenDecisions));
+      } catch {
+        // تجاهل قيود التخزين إن وجدت
+      }
+    }
+
+    // إشعار مؤقت في منتصف الشاشة يظهر لوقت قصير ثم يختفي تلقائياً
+    function showCenterToast(title, subtitle = "", tone = "blue", durationMs = 2400) {
+      const toastEl = document.getElementById("centerToast");
+      const cardEl = document.getElementById("centerToastCard");
+      const titleEl = document.getElementById("centerToastTitle");
+      const subEl = document.getElementById("centerToastSubtitle");
+      if (!toastEl || !cardEl || !titleEl || !subEl) return;
+
+      if (state.toastTimer) {
+        clearTimeout(state.toastTimer);
+        state.toastTimer = null;
+      }
+
+      titleEl.textContent = title;
+      subEl.textContent = subtitle;
+      subEl.classList.toggle("hidden", !subtitle);
+
+      if (tone === "green") {
+        cardEl.className = "rounded-2xl px-6 py-4 bg-gradient-to-br from-emerald-600 to-teal-800 border border-emerald-300/45 shadow-2xl text-center space-y-1";
+      } else if (tone === "red") {
+        cardEl.className = "rounded-2xl px-6 py-4 bg-gradient-to-br from-rose-600 to-red-800 border border-rose-300/45 shadow-2xl text-center space-y-1";
+      } else {
+        cardEl.className = "rounded-2xl px-6 py-4 bg-gradient-to-br from-sky-600 to-blue-800 border border-sky-300/45 shadow-2xl text-center space-y-1";
+      }
+
+      toastEl.classList.remove("hidden", "toast-leave");
+      void toastEl.offsetWidth;
+      toastEl.classList.add("toast-enter");
+
+      state.toastTimer = setTimeout(() => {
+        toastEl.classList.remove("toast-enter");
+        toastEl.classList.add("toast-leave");
+        setTimeout(() => {
+          toastEl.classList.add("hidden");
+          toastEl.classList.remove("toast-leave");
+        }, 220);
+      }, durationMs);
+    }
+
+    function setSyncBadge(mode) {
+      const dot = document.getElementById("syncStatusDot");
+      const label = document.getElementById("syncStatusLabel");
+      if (!dot || !label) return;
+
+      if (mode === "active") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = `مزامنة سحابية نشطة (${state.firebaseConfig.projectId || "awab-adil"})`;
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-sky-400";
+        label.textContent = "احتياطي محلي نشط";
+      }
+    }
+
+    function mergeAccounts(incoming) {
+      if (!Array.isArray(incoming)) return;
+      const map = new Map();
+      for (const acc of state.accounts) {
+        if (acc && acc.username) {
+          map.set(acc.username.trim().toLowerCase(), acc);
+        }
+      }
+      for (const acc of incoming) {
+        if (acc && acc.username) {
+          const key = acc.username.trim().toLowerCase();
+          const prev = map.get(key);
+          if (!prev || (acc.updatedAt || 0) >= (prev.updatedAt || 0)) {
+            map.set(key, acc);
+          }
+        }
+      }
+      state.accounts = Array.from(map.values());
+      saveLocalState();
+    }
+
+    function mergeSubmissions(incoming) {
+      if (!Array.isArray(incoming)) return;
+      const map = new Map();
+      for (const sub of state.submissions) {
+        if (sub && sub.id) {
+          map.set(sub.id, sub);
+        }
+      }
+      for (const sub of incoming) {
+        if (sub && sub.id) {
+          const prev = map.get(sub.id);
+          if (!prev || (sub.updatedAt || sub.createdAt || 0) >= (prev.updatedAt || prev.createdAt || 0)) {
+            map.set(sub.id, { ...prev, ...sub });
+          }
+        }
+      }
+      state.submissions = Array.from(map.values()).sort(
+        (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+      );
+      saveLocalState();
+    }
+
+    function recalculateApprovedProgress() {
+      if (!state.activeUser) {
+        state.weeklyCount = 0;
+        saveLocalState();
+        return;
+      }
+      const userApproved = state.submissions.filter(
+        (s) => s.username === state.activeUser && s.status === "approved"
+      );
+      state.weeklyCount = userApproved.filter((s) => s.category === "weekly_achievement").length;
+      saveLocalState();
+    }
+
+    function checkPlayerDecisionNotifications() {
+      if (!state.activeUser || state.isAdmin) return;
+      for (const sub of state.submissions) {
+        if (sub.username !== state.activeUser) continue;
+        if (sub.status === "approved" || sub.status === "rejected") {
+          const marker = `${sub.id}:${sub.status}`;
+          if (!state.seenDecisions[marker]) {
+            state.seenDecisions[marker] = Date.now();
+            saveLocalState();
+            if (sub.status === "approved") {
+              showCenterToast(
+                "سيتم إرسال الاعتماد إلى الشخص الذي قدم طلب الإثبات",
+                "تم اعتماد طلبك بنجاح",
+                "green",
+                2700
+              );
+            } else {
+              showCenterToast(
+                "تم رفض طلبك",
+                sub.adminNote ? `سبب الرفض: ${sub.adminNote}` : "تم رفض طلب الإثبات من قِبل المسؤول",
+                "red",
+                2600
+              );
+            }
+          }
+        }
+      }
+    }
+
+    async function syncAccountToCloud(account) {
+      if (!state.db || !state.firestoreApi) return;
+      try {
+        const { doc, setDoc } = state.firestoreApi;
+        const safeId = encodeURIComponent(account.username.trim().toLowerCase());
+        await setDoc(doc(state.db, "once_state_accounts", safeId), account, { merge: true });
+      } catch {
+        // يبقى الحساب محفوظاً محلياً تلقائياً
+      }
+    }
+
+    async function syncSubmissionToCloud(submission) {
+      if (!state.db || !state.firestoreApi) return;
+      try {
+        const { doc, setDoc } = state.firestoreApi;
+        await setDoc(doc(state.db, "once_state_submissions", submission.id), submission, { merge: true });
+      } catch {
+        // يبقى الطلب محفوظاً محلياً تلقائياً
+      }
+    }
+
+    async function updateSubmissionDecisionInCloud(submissionId, patch) {
+      if (!state.db || !state.firestoreApi) return;
+      try {
+        const { doc, updateDoc } = state.firestoreApi;
+        await updateDoc(doc(state.db, "once_state_submissions", submissionId), patch);
+      } catch {
+        // التحديث المحلي يبقى سارياً ومزامناً
+      }
+    }
+
+    async function initCloudSync() {
+      if (typeof state.unsubSubmissions === "function") {
+        try { state.unsubSubmissions(); } catch {}
+        state.unsubSubmissions = null;
+      }
+      if (typeof state.unsubAccounts === "function") {
+        try { state.unsubAccounts(); } catch {}
+        state.unsubAccounts = null;
+      }
+
+      try {
+        const cfg = state.firebaseConfig || DEFAULT_FIREBASE_CONFIG;
+        if (!cfg.apiKey || !cfg.projectId) {
+          setSyncBadge("fallback");
+          return false;
+        }
+
+        const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+        const appName = "once_state_app_v9";
+        const existing = appMod.getApps().find((a) => a.name === appName);
+        if (existing) {
+          await appMod.deleteApp(existing);
+        }
+
+        const fbApp = appMod.initializeApp(cfg, appName);
+        const db = fsMod.getFirestore(fbApp);
+
+        state.db = db;
+        state.firestoreApi = {
+          collection: fsMod.collection,
+          doc: fsMod.doc,
+          setDoc: fsMod.setDoc,
+          updateDoc: fsMod.updateDoc,
+          onSnapshot: fsMod.onSnapshot,
+          getDocs: fsMod.getDocs
+        };
+
+        const subCol = fsMod.collection(db, "once_state_submissions");
+        const accCol = fsMod.collection(db, "once_state_accounts");
+
+        const [initialSubs, initialAccs] = await Promise.all([
+          fsMod.getDocs(subCol).catch(() => null),
+          fsMod.getDocs(accCol).catch(() => null)
+        ]);
+
+        if (initialAccs && !initialAccs.empty) {
+          mergeAccounts(initialAccs.docs.map((d) => d.data()));
+        }
+        if (initialSubs && !initialSubs.empty) {
+          mergeSubmissions(initialSubs.docs.map((d) => ({ id: d.id, ...d.data() })));
+          recalculateApprovedProgress();
+          checkPlayerDecisionNotifications();
+        }
+
+        setSyncBadge("active");
+        renderAll();
+
+        state.unsubSubmissions = fsMod.onSnapshot(
+          subCol,
+          (snap) => {
+            const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            mergeSubmissions(list);
+            recalculateApprovedProgress();
+            checkPlayerDecisionNotifications();
+            setSyncBadge("active");
+            renderAll();
+          },
+          () => {
+            setSyncBadge("fallback");
+          }
+        );
+
+        state.unsubAccounts = fsMod.onSnapshot(
+          accCol,
+          (snap) => {
+            const list = snap.docs.map((d) => d.data());
+            mergeAccounts(list);
+            setSyncBadge("active");
+          },
+          () => {
+            // الاحتفاظ بالحسابات المحلية
+          }
+        );
+
+        return true;
+      } catch {
+        state.db = null;
+        setSyncBadge("fallback");
+        return false;
+      }
+    }
+
+    async function refreshCloudNow() {
+      const icon = document.getElementById("refreshCloudIcon");
+      if (icon) icon.classList.add("animate-spin");
+
+      try {
+        if (state.db && state.firestoreApi) {
+          const { collection, getDocs } = state.firestoreApi;
+          const [subSnap, accSnap] = await Promise.all([
+            getDocs(collection(state.db, "once_state_submissions")),
+            getDocs(collection(state.db, "once_state_accounts")).catch(() => null)
+          ]);
+          if (accSnap && !accSnap.empty) {
+            mergeAccounts(accSnap.docs.map((d) => d.data()));
+          }
+          mergeSubmissions(subSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          recalculateApprovedProgress();
+          checkPlayerDecisionNotifications();
+          setSyncBadge("active");
+          renderAll();
+          showCenterToast("تم تحديث البيانات من السحابة", "تمت مزامنة أحدث الطلبات بنجاح", "blue", 1800);
+        } else {
+          const ok = await initCloudSync();
+          if (ok) {
+            showCenterToast("تم تفعيل المزامنة السحابية", "تم جلب أحدث البيانات من Firestore", "blue", 1800);
+          } else {
+            renderAll();
+            showCenterToast("تم التحديث بالوضع المحلي", "جاري العمل بالنسخة المحلية لحين توفر الاتصال", "blue", 2000);
+          }
+        }
+      } catch {
+        setSyncBadge("fallback");
+        renderAll();
+        showCenterToast("تم التحديث محلياً", "تم عرض البيانات المحفوظة على الجهاز", "blue", 2000);
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+      }
+    }
+
+    // التنقل بين الواجهات
+    function switchView() {
+      const authView = document.getElementById("authView");
+      const playerView = document.getElementById("playerView");
+      const adminView = document.getElementById("adminView");
+      const adminToggleBtn = document.getElementById("adminToggleBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (!authView || !playerView || !adminView || !adminToggleBtn || !logoutBtn) return;
+
+      authView.classList.add("hidden");
+      playerView.classList.add("hidden");
+      adminView.classList.add("hidden");
+
+      if (state.isAdmin) {
+        adminView.classList.remove("hidden");
+        adminToggleBtn.textContent = "العودة";
+        logoutBtn.classList.toggle("hidden", !state.activeUser);
+        renderAdmin();
+        return;
+      }
+
+      adminToggleBtn.textContent = "دخول المسؤول";
+
+      if (state.activeUser) {
+        playerView.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        renderPlayer();
+      } else {
+        authView.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    function renderAll() {
+      switchView();
+    }
+
+    function renderPlayer() {
+      const nameEl = document.getElementById("playerNameDisplay");
+      const dateEl = document.getElementById("todayDateLabel");
+      if (nameEl) nameEl.textContent = state.activeUser || "";
+      if (dateEl) {
+        try {
+          dateEl.textContent = new Date().toLocaleDateString("ar-EG", { dateStyle: "full" });
+        } catch {
+          dateEl.textContent = "";
+        }
+      }
+      renderShifts();
+      renderPlayerMetrics();
+      renderMyRequests();
+    }
+
+    // تحديث حالة مناوبة محددة فوراً من أول نقرة/لمسة
+    function setShiftStatusDirect(shiftId, nextStatus) {
+      if (nextStatus !== "done" && nextStatus !== "not_done") return;
+      state.shifts = state.shifts.map((s) =>
+        s.id === shiftId ? { ...s, status: nextStatus } : s
+      );
+      saveLocalState();
+      renderShifts();
+      renderPlayerMetrics();
+    }
+
+    // رسم 5 صفوف منفصلة بأسماء المناوبات الخمس وبجانب كل مناوبة مربع «منجز» ومربع «غير منجز»
+    function renderShifts() {
+      const container = document.getElementById("shiftsContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      state.shifts.forEach((shift, idx) => {
+        const isDone = shift.status === "done";
+        const isNotDone = shift.status === "not_done";
+        const ordinalName = shift.ordinal || QUARRY_ITEMS[idx]?.ordinal || `المناوبة ${idx + 1}`;
+        const timeSlot = shift.time || QUARRY_ITEMS[idx]?.time || "";
+
+        const row = document.createElement("div");
+        row.className = `sub-panel rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition ${
+          isDone
+            ? "border-emerald-500/45 bg-emerald-950/20"
+            : "border-rose-500/35 bg-rose-950/15"
+        }`;
+
+        row.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold text-white">${escapeText(ordinalName)}</span>
+              ${
+                timeSlot
+                  ? `<span class="text-xs font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/25">${escapeText(timeSlot)}</span>`
+                  : ""
+              }
+            </div>
+            <p class="text-xs text-slate-300">${escapeText(shift.desc)}</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0" role="group" aria-label="حالة ${escapeText(ordinalName)}">
+            <button
+              type="button"
+              data-choice="done"
+              aria-pressed="${isDone}"
+              class="status-square-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer ${
+                isDone
+                  ? "bg-emerald-600 text-white border-emerald-300 shadow-md shadow-emerald-950/80"
+                  : "bg-emerald-950/35 text-emerald-300 border-emerald-500/35 hover:bg-emerald-600/25 hover:border-emerald-400"
+              }"
+            >
+              <span class="w-4 h-4 rounded flex items-center justify-center text-[11px] font-extrabold ${
+                isDone ? "bg-white text-emerald-700" : "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+              }">✓</span>
+              <span>منجز</span>
+            </button>
+
+            <button
+              type="button"
+              data-choice="not_done"
+              aria-pressed="${isNotDone}"
+              class="status-square-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer ${
+                isNotDone
+                  ? "bg-rose-600 text-white border-rose-300 shadow-md shadow-rose-950/80"
+                  : "bg-rose-950/35 text-rose-300 border-rose-500/35 hover:bg-rose-600/25 hover:border-rose-400"
+              }"
+            >
+              <span class="w-4 h-4 rounded flex items-center justify-center text-xs font-extrabold ${
+                isNotDone ? "bg-white text-rose-700" : "bg-rose-500/20 text-rose-300 border border-rose-400/40"
+              }">✕</span>
+              <span>غير منجز</span>
+            </button>
+          </div>
+        `;
+
+        row.querySelector('[data-choice="done"]')?.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setShiftStatusDirect(shift.id, "done");
+        });
+
+        row.querySelector('[data-choice="not_done"]')?.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setShiftStatusDirect(shift.id, "not_done");
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderPlayerMetrics() {
+      const doneCount = state.shifts.filter((s) => s.status === "done").length;
+      const pct = Math.round((doneCount / QUARRY_ITEMS.length) * 100);
+
+      const countEl = document.getElementById("shiftsCountMetric");
+      const weeklyEl = document.getElementById("weeklyCountMetric");
+      const pctLabel = document.getElementById("shiftsPercentLabel");
+      const pctBar = document.getElementById("shiftsProgressFill");
+      const latestEl = document.getElementById("latestStatusMetric");
+
+      if (countEl) countEl.textContent = `${doneCount}/${QUARRY_ITEMS.length}`;
+      if (weeklyEl) weeklyEl.textContent = String(state.weeklyCount);
+      if (pctLabel) pctLabel.textContent = `${pct}%`;
+      if (pctBar) pctBar.style.width = `${pct}%`;
+
+      const mine = state.submissions.filter((s) => s.username === state.activeUser);
+      if (latestEl) {
+        if (!mine.length) {
+          latestEl.textContent = "لا يوجد طلب";
+          latestEl.className = "text-xs sm:text-sm font-bold text-slate-300 py-1";
+        } else if (mine[0].status === "approved") {
+          latestEl.textContent = "مقبول";
+          latestEl.className = "text-xs sm:text-sm font-extrabold text-emerald-400 py-1";
+        } else if (mine[0].status === "rejected") {
+          latestEl.textContent = "مرفوض";
+          latestEl.className = "text-xs sm:text-sm font-extrabold text-rose-400 py-1";
+        } else {
+          latestEl.textContent = "قيد المراجعة";
+          latestEl.className = "text-xs sm:text-sm font-extrabold text-sky-300 py-1";
+        }
+      }
+    }
+
+    function renderMyRequests() {
+      const listEl = document.getElementById("myRequestsList");
+      const badgeEl = document.getElementById("myRequestsCountBadge");
+      if (!listEl || !badgeEl) return;
+
+      const mine = state.submissions.filter((s) => s.username === state.activeUser);
+      badgeEl.textContent = `${mine.length} طلب`;
+
+      if (!mine.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-2">لم تقم بإرسال أي طلبات إثبات بعد.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = mine
+        .map((sub) => {
+          const catLabel =
+            sub.category === "weekly_achievement"
+              ? "الإنجاز الأسبوعي"
+              : "مناوبات المحجر اليومية";
+          let badge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">قيد المراجعة</span>`;
+          if (sub.status === "approved") {
+            badge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">مقبول</span>`;
+          } else if (sub.status === "rejected") {
+            badge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/35">مرفوض</span>`;
+          }
+
+          return `
+            <div class="sub-panel rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeText(catLabel)}</div>
+                <div class="text-xs text-slate-400">${escapeText(formatDateTime(sub.createdAt))}</div>
+                ${
+                  sub.status === "rejected" && sub.adminNote
+                    ? `<div class="text-xs text-rose-300 mt-1">سبب الرفض: ${escapeText(sub.adminNote)}</div>`
+                    : ""
+                }
+              </div>
+              ${badge}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // اعتماد أو رفض الطلب من قِبل المسؤول
+    async function handleAdminDecision(submissionId, decision, adminNote = "") {
+      const target = state.submissions.find((s) => s.id === submissionId);
+      if (!target) return;
+
+      const updatedAt = Date.now();
+      const cleanedNote = String(adminNote || "").trim();
+      target.status = decision;
+      target.adminNote = cleanedNote;
+      target.decidedAt = updatedAt;
+      target.updatedAt = updatedAt;
+
+      saveLocalState();
+      recalculateApprovedProgress();
+      renderAdmin();
+
+      if (decision === "approved") {
+        showCenterToast(
+          "سيتم إرسال الاعتماد إلى الشخص الذي قدم طلب الإثبات",
+          `تم اعتماد طلب اللاعب: ${target.username}`,
+          "green",
+          2700
+        );
+      } else {
+        showCenterToast(
+          "تم رفض طلب الإثبات",
+          cleanedNote
+            ? `تم الرفض (${cleanedNote}) — اللاعب: ${target.username}`
+            : `تم تسجيل رفض طلب اللاعب: ${target.username}`,
+          "red",
+          2600
+        );
+      }
+
+      await updateSubmissionDecisionInCloud(submissionId, {
+        status: decision,
+        adminNote: cleanedNote,
+        decidedAt: updatedAt,
+        updatedAt
+      });
+    }
+
+    function openLightbox(src) {
+      const modal = document.getElementById("imageLightboxModal");
+      const img = document.getElementById("lightboxImage");
+      if (img) img.src = src;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById("imageLightboxModal");
+      const img = document.getElementById("lightboxImage");
+      if (modal) modal.classList.add("hidden");
+      if (img) img.src = "";
+    }
+
+    function buildAdminSubmissionCard(sub, isPending) {
+      const card = document.createElement("div");
+      card.className = "sub-panel rounded-2xl p-4 sm:p-5 space-y-4";
+
+      const shiftsList = Array.isArray(sub.shiftsSnapshot) && sub.shiftsSnapshot.length
+        ? sub.shiftsSnapshot
+        : QUARRY_ITEMS.map((q) => ({ title: `${q.ordinal} (${q.time})`, status: "not_done" }));
+
+      const doneItems = shiftsList.filter((s) => s.status === "done");
+      const notDoneItems = shiftsList.filter((s) => s.status !== "done");
+
+      const categoryText =
+        sub.category === "weekly_achievement"
+          ? "إثبات الإنجاز الأسبوعي"
+          : "إثبات مناوبات المحجر اليومية";
+
+      let statusBadge = `<span class="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35">قيد المراجعة</span>`;
+      if (sub.status === "approved") {
+        statusBadge = `<span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">مقبول</span>`;
+      } else if (sub.status === "rejected") {
+        statusBadge = `<span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/35">مرفوض</span>`;
+      }
+
+      const imageBlock = sub.imageData
+        ? `
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-sky-200">صورة الإثبات (اضغط للتكبير)</div>
+            <button type="button" data-zoom-img class="block w-full rounded-xl overflow-hidden border border-sky-400/30 bg-slate-950 p-1.5 cursor-pointer">
+              <img src="${sub.imageData}" alt="صورة إثبات ${escapeText(sub.username)}" class="w-full max-h-60 object-contain rounded-lg" />
+            </button>
+          </div>
+        `
+        : `
+          <div class="rounded-xl border border-slate-700/80 bg-slate-950/70 p-4 text-xs text-slate-400 text-center">
+            لم يتم إرفاق صورة مع هذا الطلب
+          </div>
+        `;
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-500/15 pb-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold text-white">${escapeText(sub.username)}</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-sky-400/30 text-sky-200">
+                <span class="text-emerald-300">${doneItems.length} منجز</span>
+                <span class="text-slate-500 mx-1">/</span>
+                <span class="text-rose-300">${notDoneItems.length} غير منجز</span>
+              </span>
+            </div>
+            <div class="text-xs text-slate-400">${escapeText(categoryText)} • ${escapeText(formatDateTime(sub.createdAt))}</div>
+          </div>
+          ${statusBadge}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="rounded-xl p-3.5 bg-emerald-950/25 border border-emerald-500/40 space-y-2">
+              <div class="text-xs font-extrabold text-emerald-300">
+                المناوبات المنجزة (${doneItems.length})
+              </div>
+              ${
+                doneItems.length
+                  ? `<div class="flex flex-wrap gap-1.5">${doneItems
+                      .map(
+                        (item) =>
+                          `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-600/25 text-emerald-200 border border-emerald-400/45">✓ ${escapeText(item.title)}</span>`
+                      )
+                      .join("")}</div>`
+                  : `<p class="text-xs text-slate-400">لا توجد مناوبات منجزة.</p>`
+              }
+            </div>
+
+            <div class="rounded-xl p-3.5 bg-rose-950/25 border border-rose-500/40 space-y-2">
+              <div class="text-xs font-extrabold text-rose-300">
+                المناوبات غير المنجزة (${notDoneItems.length})
+              </div>
+              ${
+                notDoneItems.length
+                  ? `<div class="flex flex-wrap gap-1.5">${notDoneItems
+                      .map(
+                        (item) =>
+                          `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-600/25 text-rose-200 border border-rose-400/45">✕ ${escapeText(item.title)}</span>`
+                      )
+                      .join("")}</div>`
+                  : `<p class="text-xs text-slate-400">جميع المناوبات الخمس منجزة.</p>`
+              }
+            </div>
+
+            ${
+              sub.note
+                ? `<div class="rounded-xl p-3 bg-slate-950/80 border border-sky-500/15 text-xs text-slate-200"><span class="font-bold text-sky-300">ملاحظات اللاعب:</span> ${escapeText(sub.note)}</div>`
+                : ""
+            }
+
+            ${
+              !isPending && sub.adminNote
+                ? `<div class="rounded-xl p-3 bg-slate-950/80 border border-sky-500/20 text-xs text-slate-200"><span class="font-bold text-sky-300">ملاحظة المسؤول:</span> ${escapeText(sub.adminNote)}</div>`
+                : ""
+            }
+          </div>
+
+          <div class="lg:col-span-5">
+            ${imageBlock}
+          </div>
+        </div>
+
+        ${
+          isPending
+            ? `
+              <div class="pt-2 space-y-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">
+                    ملاحظة أو سبب الرفض (اختياري)
+                  </label>
+                  <input
+                    type="text"
+                    data-admin-note-input
+                    placeholder="مثال: الصورة غير واضحة أو يرجى إكمال باقي المناوبات..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-sky-500/25 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500"
+                  />
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                  <button
+                    type="button"
+                    data-approve-btn
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                  >
+                    قبول واعتماد الطلب
+                  </button>
+                  <button
+                    type="button"
+                    data-reject-btn
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                  >
+                    رفض الطلب
+                  </button>
+                </div>
+              </div>
+            `
+            : ""
+        }
+      `;
+
+      const zoomBtn = card.querySelector("[data-zoom-img]");
+      if (zoomBtn && sub.imageData) {
+        zoomBtn.addEventListener("click", () => openLightbox(sub.imageData));
+      }
+
+      const noteInput = card.querySelector("[data-admin-note-input]");
+
+      const approveBtn = card.querySelector("[data-approve-btn]");
+      if (approveBtn) {
+        approveBtn.addEventListener("click", () =>
+          handleAdminDecision(sub.id, "approved", noteInput?.value || "")
+        );
+      }
+
+      const rejectBtn = card.querySelector("[data-reject-btn]");
+      if (rejectBtn) {
+        rejectBtn.addEventListener("click", () =>
+          handleAdminDecision(sub.id, "rejected", noteInput?.value || "")
+        );
+      }
+
+      return card;
+    }
+
+    function updateAdminFilterButtonsUI() {
+      const buttons = document.querySelectorAll(".admin-filter-btn");
+      buttons.forEach((btn) => {
+        const filterVal = btn.getAttribute("data-admin-filter");
+        const active = filterVal === state.adminFilter;
+        if (filterVal === "all") {
+          btn.className = active
+            ? "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-300/60 transition cursor-pointer"
+            : "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-sky-200 hover:bg-slate-800 border border-sky-500/25 transition cursor-pointer";
+        } else if (filterVal === "pending") {
+          btn.className = active
+            ? "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-700 text-white border border-sky-300/60 transition cursor-pointer"
+            : "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-sky-300 hover:bg-slate-800 border border-sky-500/25 transition cursor-pointer";
+        } else if (filterVal === "approved") {
+          btn.className = active
+            ? "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-300/60 transition cursor-pointer"
+            : "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-emerald-300 hover:bg-slate-800 border border-emerald-500/25 transition cursor-pointer";
+        } else if (filterVal === "rejected") {
+          btn.className = active
+            ? "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white border border-rose-300/60 transition cursor-pointer"
+            : "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900/90 text-rose-300 hover:bg-slate-800 border border-rose-500/25 transition cursor-pointer";
+        }
+      });
+    }
+
+    function renderAdmin() {
+      const allSubs = state.submissions;
+      const pending = allSubs.filter((s) => s.status === "pending");
+      const approved = allSubs.filter((s) => s.status === "approved");
+      const rejected = allSubs.filter((s) => s.status === "rejected");
+
+      const pStat = document.getElementById("adminPendingStat");
+      const aStat = document.getElementById("adminApprovedStat");
+      const rStat = document.getElementById("adminRejectedStat");
+
+      if (pStat) pStat.textContent = String(pending.length);
+      if (aStat) aStat.textContent = String(approved.length);
+      if (rStat) rStat.textContent = String(rejected.length);
+
+      const cAll = document.getElementById("filterCountAll");
+      const cPen = document.getElementById("filterCountPending");
+      const cApp = document.getElementById("filterCountApproved");
+      const cRej = document.getElementById("filterCountRejected");
+
+      if (cAll) cAll.textContent = String(allSubs.length);
+      if (cPen) cPen.textContent = String(pending.length);
+      if (cApp) cApp.textContent = String(approved.length);
+      if (cRej) cRej.textContent = String(rejected.length);
+
+      updateAdminFilterButtonsUI();
+
+      const pendingList = document.getElementById("adminPendingList");
+      const historyList = document.getElementById("adminHistoryList");
+
+      const showPendingSection = state.adminFilter === "all" || state.adminFilter === "pending";
+      const showHistorySection =
+        state.adminFilter === "all" ||
+        state.adminFilter === "approved" ||
+        state.adminFilter === "rejected";
+
+      if (pendingList) {
+        const sectionEl = pendingList.closest(".glass-card");
+        if (sectionEl) sectionEl.classList.toggle("hidden", !showPendingSection);
+
+        pendingList.innerHTML = "";
+        if (!pending.length) {
+          pendingList.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 py-4 text-center">لا توجد طلبات بانتظار المراجعة حالياً.</p>`;
+        } else {
+          for (const sub of pending) {
+            pendingList.appendChild(buildAdminSubmissionCard(sub, true));
+          }
+        }
+      }
+
+      if (historyList) {
+        const sectionEl = historyList.closest(".glass-card");
+        if (sectionEl) sectionEl.classList.toggle("hidden", !showHistorySection);
+
+        let decided = [];
+        if (state.adminFilter === "approved") {
+          decided = approved;
+        } else if (state.adminFilter === "rejected") {
+          decided = rejected;
+        } else {
+          decided = [...approved, ...rejected];
+        }
+
+        decided = decided.sort(
+          (a, b) => (b.decidedAt || b.createdAt || 0) - (a.decidedAt || a.createdAt || 0)
+        );
+
+        historyList.innerHTML = "";
+        if (!decided.length) {
+          historyList.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 py-3 text-center">لا توجد طلبات مطابقة للتصفية الحالية.</p>`;
+        } else {
+          for (const sub of decided.slice(0, 30)) {
+            historyList.appendChild(buildAdminSubmissionCard(sub, false));
+          }
+        }
+      }
+    }
+
+    // نافذة رمز المسؤول
+    function openPinModal(actionType) {
+      state.pendingPinAction = actionType;
+      const modal = document.getElementById("pinModal");
+      const title = document.getElementById("pinModalTitle");
+      const desc = document.getElementById("pinModalDesc");
+      const input = document.getElementById("pinModalInput");
+      const err = document.getElementById("pinModalError");
+
+      if (title) {
+        title.textContent =
+          actionType === "settings" ? "رمز المسؤول لإعدادات الربط" : "دخول لوحة المسؤول";
+      }
+      if (desc) {
+        desc.textContent =
+          actionType === "settings"
+            ? "أدخل رمز المسؤول للوصول إلى إعدادات الربط السحابي."
+            : "أدخل رمز المسؤول للوصول إلى لوحة مراجعة الطلبات.";
+      }
+      if (err) err.classList.add("hidden");
+      if (input) {
+        input.value = "";
+        setTimeout(() => input.focus(), 40);
+      }
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById("pinModal");
+      const input = document.getElementById("pinModalInput");
+      const err = document.getElementById("pinModalError");
+      if (modal) modal.classList.add("hidden");
+      if (input) input.value = "";
+      if (err) err.classList.add("hidden");
+      state.pendingPinAction = null;
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      const cfg = state.firebaseConfig || DEFAULT_FIREBASE_CONFIG;
+      document.getElementById("cfgApiKey").value = cfg.apiKey || "";
+      document.getElementById("cfgProjectId").value = cfg.projectId || "";
+      document.getElementById("cfgAuthDomain").value = cfg.authDomain || "";
+      document.getElementById("cfgStorageBucket").value = cfg.storageBucket || "";
+      document.getElementById("cfgSenderId").value = cfg.messagingSenderId || "";
+      document.getElementById("cfgAppId").value = cfg.appId || "";
+      document.getElementById("cfgMeasurementId").value = cfg.measurementId || "";
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    // رفع صورة الإثبات وتصغيرها بأمان
+    function processProofFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showCenterToast("يرجى اختيار ملف صورة صالح", "", "red", 2000);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1100;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            state.proofImageData = canvas.toDataURL("image/jpeg", 0.78);
+          } else {
+            state.proofImageData = String(reader.result || "");
+          }
+          state.proofFileName = file.name || "proof.jpg";
+          updateProofPreviewUI();
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateProofPreviewUI() {
+      const emptyBox = document.getElementById("proofEmptyState");
+      const previewBox = document.getElementById("proofPreviewBox");
+      const previewImg = document.getElementById("proofPreviewImage");
+      const nameLabel = document.getElementById("proofFileNameLabel");
+      const removeBtn = document.getElementById("removeProofBtn");
+
+      if (state.proofImageData) {
+        if (emptyBox) emptyBox.classList.add("hidden");
+        if (previewBox) previewBox.classList.remove("hidden");
+        if (previewImg) previewImg.src = state.proofImageData;
+        if (nameLabel) nameLabel.textContent = state.proofFileName || "صورة الإثبات";
+        if (removeBtn) removeBtn.classList.remove("hidden");
+      } else {
+        if (emptyBox) emptyBox.classList.remove("hidden");
+        if (previewBox) previewBox.classList.add("hidden");
+        if (previewImg) previewImg.src = "";
+        if (nameLabel) nameLabel.textContent = "";
+        if (removeBtn) removeBtn.classList.add("hidden");
+      }
+    }
+
+    function clearProofImage() {
+      state.proofImageData = "";
+      state.proofFileName = "";
+      const fileInput = document.getElementById("proofFileInput");
+      if (fileInput) fileInput.value = "";
+      updateProofPreviewUI();
+    }
+
+    // ربط جميع الأحداث
+    function bindEvents() {
+      const loginTabBtn = document.getElementById("loginTabBtn");
+      const registerTabBtn = document.getElementById("registerTabBtn");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const loginMsg = document.getElementById("loginMsg");
+      const loginMsgText = document.getElementById("loginMsgText");
+      const switchToRegisterBtn = document.getElementById("switchToRegisterFromLoginBtn");
+      const registerMsg = document.getElementById("registerMsg");
+
+      function showLoginFeedback(text, isError, showCreateAccountCta = false) {
+        if (!loginMsg || !loginMsgText) return;
+        loginMsgText.textContent = text;
+        loginMsg.classList.remove("hidden");
+        loginMsg.className = isError
+          ? "text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 border bg-rose-950/50 text-rose-200 border-rose-500/40 space-y-2"
+          : "text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 border bg-sky-950/50 text-sky-200 border-sky-400/40 space-y-2";
+        if (switchToRegisterBtn) {
+          switchToRegisterBtn.classList.toggle("hidden", !showCreateAccountCta);
+        }
+      }
+
+      function showRegisterFeedback(text, isError) {
+        if (!registerMsg) return;
+        registerMsg.textContent = text;
+        registerMsg.classList.remove("hidden");
+        registerMsg.className = isError
+          ? "text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 border bg-rose-950/50 text-rose-200 border-rose-500/40"
+          : "text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 border bg-sky-950/50 text-sky-200 border-sky-400/40";
+      }
+
+      function activateLoginTab() {
+        if (!loginTabBtn || !registerTabBtn) return;
+        loginTabBtn.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white transition cursor-pointer";
+        registerTabBtn.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer";
+        loginForm?.classList.remove("hidden");
+        registerForm?.classList.add("hidden");
+        registerMsg?.classList.add("hidden");
+      }
+
+      function activateRegisterTab(prefillName = "") {
+        if (!loginTabBtn || !registerTabBtn) return;
+        registerTabBtn.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white transition cursor-pointer";
+        loginTabBtn.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer";
+        registerForm?.classList.remove("hidden");
+        loginForm?.classList.add("hidden");
+        loginMsg?.classList.add("hidden");
+        const regNameInput = document.getElementById("regNameInput");
+        if (regNameInput && prefillName && !regNameInput.value) {
+          regNameInput.value = prefillName;
+        }
+      }
+
+      loginTabBtn?.addEventListener("click", activateLoginTab);
+      registerTabBtn?.addEventListener("click", () => activateRegisterTab());
+      switchToRegisterBtn?.addEventListener("click", () => {
+        const typedName = (document.getElementById("loginNameInput")?.value || "").trim();
+        activateRegisterTab(typedName);
+      });
+
+      // تسجيل الدخول الصارم لحساب موجود فقط
+      loginForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = (document.getElementById("loginNameInput")?.value || "").trim();
+        const pin = (document.getElementById("loginPinInput")?.value || "").trim();
+
+        if (!username) {
+          showLoginFeedback("يرجى إدخال اسم المستخدم.", true, false);
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          showLoginFeedback("يرجى إدخال رمز PIN مكوّن من 4 أرقام.", true, false);
+          return;
+        }
+
+        const matchedByName = state.accounts.find(
+          (acc) => acc.username.trim().toLowerCase() === username.toLowerCase()
+        );
+
+        if (!matchedByName) {
+          showLoginFeedback(
+            "هذا الحساب غير موجود. يرجى إنشاء حساب جديد أولاً.",
+            true,
+            true
+          );
+          return;
+        }
+
+        if (matchedByName.pin !== pin) {
+          showLoginFeedback(
+            "رمز PIN غير صحيح لهذا الحساب. إذا كنت تريد فتح حساب آخر يرجى إنشاء حساب جديد.",
+            true,
+            false
+          );
+          return;
+        }
+
+        loginMsg?.classList.add("hidden");
+        state.activeUser = matchedByName.username;
+        state.isAdmin = false;
+        saveLocalState();
+        recalculateApprovedProgress();
+        checkPlayerDecisionNotifications();
+        switchView();
+        showCenterToast("مرحباً بك", `تم تسجيل الدخول بحساب ${matchedByName.username}`, "blue", 2000);
+      });
+
+      // إنشاء حساب جديد مع التحقق من عدم تكرار الاسم
+      registerForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = (document.getElementById("regNameInput")?.value || "").trim();
+        const pin = (document.getElementById("regPinInput")?.value || "").trim();
+        const confirmPin = (document.getElementById("regPinConfirmInput")?.value || "").trim();
+
+        if (!username || username.length < 2) {
+          showRegisterFeedback("يرجى إدخال اسم لاعب واضح (حرفان على الأقل).", true);
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          showRegisterFeedback("يجب أن يتكوّن رمز PIN من 4 أرقام.", true);
+          return;
+        }
+        if (pin !== confirmPin) {
+          showRegisterFeedback("تأكيد رمز PIN غير مطابق.", true);
+          return;
+        }
+
+        const exists = state.accounts.some(
+          (acc) => acc.username.trim().toLowerCase() === username.toLowerCase()
+        );
+        if (exists) {
+          showRegisterFeedback("الاسم مستخدم، يرجى استخدام اسم آخر.", true);
+          return;
+        }
+
+        const newAccount = {
+          username,
+          pin,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        registerMsg?.classList.add("hidden");
+        state.accounts.push(newAccount);
+        state.activeUser = username;
+        state.isAdmin = false;
+        state.weeklyCount = 0;
+        saveLocalState();
+        switchView();
+
+        showCenterToast("تم إنشاء حسابك", `أهلاً بك ${username} في Once State`, "blue", 2200);
+        await syncAccountToCloud(newAccount);
+      });
+
+      document.getElementById("logoutBtn")?.addEventListener("click", () => {
+        state.activeUser = "";
+        state.isAdmin = false;
+        state.weeklyCount = 0;
+        saveLocalState();
+        switchView();
+      });
+
+      document.getElementById("adminToggleBtn")?.addEventListener("click", () => {
+        if (state.isAdmin) {
+          state.isAdmin = false;
+          saveLocalState();
+          switchView();
+        } else {
+          openPinModal("admin");
+        }
+      });
+
+      document.getElementById("authAdminBtn")?.addEventListener("click", () => {
+        openPinModal("admin");
+      });
+
+      document.getElementById("backFromAdminBtn")?.addEventListener("click", () => {
+        state.isAdmin = false;
+        saveLocalState();
+        switchView();
+      });
+
+      document.querySelectorAll(".admin-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextFilter = btn.getAttribute("data-admin-filter") || "all";
+          state.adminFilter = nextFilter;
+          renderAdmin();
+        });
+      });
+
+      document.getElementById("manualRefreshCloudBtn")?.addEventListener("click", () => {
+        refreshCloudNow();
+      });
+
+      document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+        openPinModal("settings");
+      });
+
+      document.getElementById("closePinModalBtn")?.addEventListener("click", closePinModal);
+      document.getElementById("cancelPinModalBtn")?.addEventListener("click", closePinModal);
+
+      document.getElementById("pinModalForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = (document.getElementById("pinModalInput")?.value || "").trim();
+        const err = document.getElementById("pinModalError");
+
+        if (val !== ADMIN_PIN) {
+          if (err) err.classList.remove("hidden");
+          return;
+        }
+
+        const action = state.pendingPinAction;
+        closePinModal();
+
+        if (action === "settings") {
+          openSettingsModal();
+        } else {
+          state.isAdmin = true;
+          saveLocalState();
+          switchView();
+        }
+      });
+
+      document.getElementById("closeSettingsModalBtn")?.addEventListener("click", closeSettingsModal);
+
+      document.getElementById("settingsForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        state.firebaseConfig = {
+          apiKey: (document.getElementById("cfgApiKey")?.value || "").trim(),
+          projectId: (document.getElementById("cfgProjectId")?.value || "").trim(),
+          authDomain: (document.getElementById("cfgAuthDomain")?.value || "").trim(),
+          storageBucket: (document.getElementById("cfgStorageBucket")?.value || "").trim(),
+          messagingSenderId: (document.getElementById("cfgSenderId")?.value || "").trim(),
+          appId: (document.getElementById("cfgAppId")?.value || "").trim(),
+          measurementId: (document.getElementById("cfgMeasurementId")?.value || "").trim()
+        };
+        saveLocalState();
+        closeSettingsModal();
+        showCenterToast("تم حفظ إعدادات الربط", "جاري تحديث المزامنة السحابية...", "blue", 2000);
+        await initCloudSync();
+      });
+
+      document.getElementById("resetDefaultCfgBtn")?.addEventListener("click", async () => {
+        state.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
+        saveLocalState();
+        openSettingsModal();
+        showCenterToast("تمت استعادة الإعدادات الافتراضية", "مشروع awab-adil جاهز", "blue", 2000);
+        await initCloudSync();
+      });
+
+      // رفع صورة الإثبات من المربع الكبير
+      const fileInput = document.getElementById("proofFileInput");
+      const pickBtn = document.getElementById("pickProofImageBtn");
+      const dropArea = document.getElementById("proofDropArea");
+      const removeBtn = document.getElementById("removeProofBtn");
+
+      pickBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fileInput?.click();
+      });
+
+      dropArea?.addEventListener("click", () => {
+        if (!state.proofImageData) {
+          fileInput?.click();
+        }
+      });
+
+      dropArea?.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropArea.classList.add("drag-over");
+      });
+
+      dropArea?.addEventListener("dragleave", () => {
+        dropArea.classList.remove("drag-over");
+      });
+
+      dropArea?.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropArea.classList.remove("drag-over");
+        const f = e.dataTransfer?.files?.[0];
+        if (f) processProofFile(f);
+      });
+
+      fileInput?.addEventListener("change", (e) => {
+        const f = e.target?.files?.[0];
+        if (f) processProofFile(f);
+      });
+
+      removeBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearProofImage();
+      });
+
+      // إرسال طلب الإثبات
+      document.getElementById("proofForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.activeUser) return;
+
+        const category = document.getElementById("proofCategorySelect")?.value || "daily_shifts";
+        const note = (document.getElementById("proofNoteInput")?.value || "").trim();
+
+        const submission = {
+          id: `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          username: state.activeUser,
+          category,
+          note,
+          imageData: state.proofImageData || "",
+          shiftsSnapshot: state.shifts.map((s) => ({
+            id: s.id,
+            title: s.title,
+            status: s.status
+          })),
+          status: "pending",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        state.submissions.unshift(submission);
+        saveLocalState();
+        clearProofImage();
+        const noteInput = document.getElementById("proofNoteInput");
+        if (noteInput) noteInput.value = "";
+
+        renderPlayerMetrics();
+        renderMyRequests();
+
+        showCenterToast(
+          "تم إرسال طلبك",
+          "طلبك قيد المراجعة لدى المسؤول",
+          "blue",
+          2500
+        );
+
+        await syncSubmissionToCloud(submission);
+      });
+
+      document.getElementById("closeLightboxBtn")?.addEventListener("click", closeLightbox);
+      document.getElementById("imageLightboxModal")?.addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeLightbox();
+      });
+    }
+
+    // تشغيل التطبيق بأمان كامل
+    window.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      setSyncBadge(state.firebaseConfig?.projectId ? "active" : "fallback");
+      recalculateApprovedProgress();
+      checkPlayerDecisionNotifications();
+      switchView();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
